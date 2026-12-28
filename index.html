@@ -124,6 +124,8 @@ body.px #gl{display:block}body.px #rays{display:none}body.px{--fg:#fff4d6;color:
 .hub:not(.few) .hc{bottom:25.7rem}.px .tcard .stamp{margin-top:4.6rem}.px .opts .opt{width:62rem}
 .px #home{top:5.5rem}.px #home .mask{width:14rem;height:15.4rem}.px #home p{position:fixed;left:0;right:0;bottom:4rem;margin:0}.px #home button{margin-top:2.4rem}
 .px .in>h1:not(.tight){margin-bottom:1.8rem}
+.fh{font-size:4.4rem!important;background:rgba(20,18,38,.85);border:.5rem solid #ffd34d;box-shadow:0 0 0 .5rem #14121f;padding:1.6rem 4rem;align-self:center}.px .in>.fh{margin:0 auto auto!important}.fh~.vt{margin:0 auto}
+.fh~.fr{margin:0 auto 1.8rem}
 </style></head>
 <body class="c-tomato"><canvas id="gl"></canvas><div id="rays"></div><div id="bulbs"></div>
 <div id="box">
@@ -3041,11 +3043,11 @@ function room3(id, f) {
 }
 function scene(id) {
   if (id === 'cabin' || id === 'stage' || id === 'hub' || id.slice(0, 3) === 'st_') return SCN[id] || (SCN[id] = [0, 1, 2, 3].map(function (f) { return room3(id, f); }));
-  if (SCN[id]) return SCN[id]; var o = [], n = id === 'bomber' || id === 'ball' ? 1 : 4, f, base = cnv(PW, PH), hz = id === 'ships' ? 54 : 74; if (n > 1 || id === 'tour') town(base.x, PW, hz);
+  if (SCN[id]) return SCN[id]; var o = [], n = id === 'bomber' || id === 'ball' || id === 'rally' || id === 'rally2' ? 1 : 4, f, base = cnv(PW, PH), hz = id === 'ships' ? 54 : 74; if (n > 1 || id === 'tour') town(base.x, PW, hz);
   for (f = 0; f < n; f++) {
     var c = cnv(PW, PH), x = c.x; c.x.drawImage(base, 0, 0); if (n > 1) seaPx(x, PW, hz, PH - hz, f);
     if (id === 'port') { bigTower(x, 10, 92, 42, 62); bigTower(x, 428, 92, 42, 62); }
-    if (id === 'ships') isles(x); if (id === 'bomber') courtyard(x); if (id === 'ball') pitch(x); o.push(c);
+    if (id === 'ships') isles(x); if (id === 'bomber') courtyard(x); if (id === 'ball') pitch(x); if (id === 'rally' || id === 'rally2') rallyBg(x, id === 'rally2' ? 1 : 0); o.push(c);
   } return SCN[id] = o;
 }
 var ISL = [[128, 128, 24], [352, 128, 24], [240, 96, 15], [240, 172, 17]];
@@ -3103,8 +3105,8 @@ function rtcAnswer(p, sdp) {
 }
 /* ---------- Ροή ---------- */
 function cls(a, on) { var c = document.body.className.replace(new RegExp(' ' + a, 'g'), ''); document.body.className = on ? c + ' ' + a : c; }
-function start3(sc) { eng(sc); cls('px'); cls('hub'); cls('few'); cls('g3', true); }
-function eng(sc) { if (!AR) { items(); var c = $('gl'); c.width = PW; c.height = PH; var x = c.getContext('2d'); AR = { x: x, t: 0, fx: [], fd: [], snow: [], sh: 0 }; for (var i = 0; i < 34; i++) AR.snow.push([Math.random() * PW, Math.random() * PH, 10 + Math.random() * 14]); try { document.fonts.load('8px PS', 'ΑΒΓabc').then(function () { TXC = {}; }); } catch (e) {} } AR.x.imageSmoothingEnabled = false; AR.sc = sc || AR.sc || 'port'; if (!loop3) { AR.last = 0; loop3 = requestAnimationFrame(frame3); } }
+function start3(sc) { eng(sc); AR.draw = null; cls('px'); cls('hub'); cls('few'); cls('g3', true); }
+function eng(sc) { if (!AR) { items(); var c = $('gl'); c.width = PW; c.height = PH; var x = c.getContext('2d'); AR = { x: x, t: 0, fx: [], fd: [], snow: [], sh: 0, sp0: 0, hs: 0 }; for (var i = 0; i < 34; i++) AR.snow.push([Math.random() * PW, Math.random() * PH, 10 + Math.random() * 14]); try { document.fonts.load('8px PS', 'ΑΒΓabc').then(function () { TXC = {}; }); } catch (e) {} } AR.x.imageSmoothingEnabled = false; AR.sc = sc || AR.sc || 'port'; if (!loop3) { AR.last = 0; loop3 = requestAnimationFrame(frame3); } }
 function stop3() { if (loop3) cancelAnimationFrame(loop3); loop3 = 0; clean3(); if (AR) AR.draw = null; if (G) G.lv = null; cls('g3'); cls('play3'); }
 function clean3() { K = null; if (AR) { AR.fx = []; AR.fd = []; } }
 function introK() { if (AR) AR.draw = null;
@@ -3113,7 +3115,7 @@ function introK() { if (AR) AR.draw = null;
 }
 function nextArena() {
   var all = Object.keys(ARENAS), left = all.filter(function (k) { return G.last.indexOf(k) < 0; }), id = ARENAS[G.only] ? G.only : G.round === 0 ? 'bomber' : left[rnd(left.length)] || all[rnd(all.length)], a = ARENAS[id];
-  G.round++; G.last.push(id); while (G.last.length > Math.min(5, all.length - 1)) G.last.shift(); G.mult = G.round === G.total && G.total > 1 ? 2 : 1; clean3(); start3(a.sc); bg('petrol'); G.mut = pickMut(id); title('Αγώνας ' + G.round + ' από ' + G.total);
+  G.round++; G.last.push(id); while (G.last.length > Math.min(5, all.length - 1)) G.last.shift(); G.mult = G.round === G.total && G.total > 1 ? 2 : 1; clean3(); if (id === 'rally') { var tr = G.only === 'rally' ? opt(HG('rally'), 'p') : 'x'; a.sc = tr === 'x' ? (a.sc === 'rally' ? 'rally2' : 'rally') : tr; } start3(a.sc); bg('petrol'); G.mut = pickMut(id); title('Αγώνας ' + G.round + ' από ' + G.total);
   show(9, '<div class="k3"><h1>' + a.n + '</h1><p class="goal"><b>Στόχος</b>' + a.g + '</p><p class="lead">' + a.r + '</p>' + (G.mut ? '<p class="mut"><b>Ανατροπή: ' + MUT[G.mut][0] + '</b>' + MUT[G.mut][1] + '</p>' : '') + (G.mult > 1 ? '<p class="mut"><b>Τελευταίος αγώνας</b>Διπλοί πόντοι</p>' : '') + '</div>', function () { ready(id); }, { music: 'party', say: a.s, view: function () { return { k: 'info', t: a.n, b: a.g, s: a.r }; } });
 }
 function ready(id) {
@@ -3127,7 +3129,7 @@ function results() {
   var h = k.id === 'ball' ? (k.g[0] === k.g[1] ? 'Ισοπαλία ' + k.g[0] + '-' + k.g[1] : 'Νίκησαν οι ' + (k.g[0] > k.g[1] ? 'κόκκινοι ' : 'μπλε ') + Math.max(k.g[0], k.g[1]) + '-' + Math.min(k.g[0], k.g[1])) : l.length > 1 && l[1].rk === 0 ? 'Ισοπαλία!' : 'Νικητής: ' + esc(P(l[0].id).name);
   show(6.5, '<div class="k3"><h1 class="tight">' + h + '</h1><div class="kres' + (l.length > 6 ? ' many' : '') + '">' + l.map(function (c) { return '<div class="' + (c.rk ? '' : 'w') + '"><em>' + (c.rk + 1) + '</em>' + pav(P(c.id), c.rk ? '' : 'win') + '<b>' + esc(P(c.id).name) + '</b><i>' + esc(lvText(k.id, c)) + '</i><u>+' + RANKP[c.rk] * G.mult + '</u></div>'; }).join('') + '</div></div>', function () { G.lv = null; board(nextRound); }, { music: 'party', fx: function () { Snd.fan(); confetti(3); }, view: function (p) { var c = k.c[p.id]; return c ? { k: 'info', t: a.n, b: (c.rk + 1) + 'η θέση', s: '+' + RANKP[c.rk] * G.mult + ' πόντοι' } : null; } });
 }
-function lvText(id, c) { return id === 'coins' ? c.v + ' δουβλόνια' : id === 'ball' ? c.gl + ' γκολ' : id === 'gun' ? (c.lives > 0 ? c.lives + (c.lives === 1 ? ' ζωή' : ' ζωές') : 'στα κανόνια') : c.v + (c.v === 1 ? ' πόντος' : ' πόντοι'); }
+function lvText(id, c) { return id === 'rally' ? (c.done ? 'τερμάτισε' : 'γύρος ' + (c.lp || 1)) : id === 'coins' ? c.v + ' δουβλόνια' : id === 'ball' ? c.gl + ' γκολ' : id === 'gun' ? (c.lives > 0 ? c.lives + (c.lives === 1 ? ' ζωή' : ' ζωές') : 'στα κανόνια') : c.v + (c.v === 1 ? ' πόντος' : ' πόντοι'); }
 /* ---------- Στήσιμο ---------- */
 var TEAM = ['#e4432d', '#3d7be0'];
 function free() { return K.l; }
@@ -3140,7 +3142,7 @@ function setup(id, l) {
     if (id === 'bomber') { var sp = [[0, 0], [22, 8], [22, 0], [0, 8], [11, 0], [11, 8], [0, 4], [22, 4]][i % 8]; c.sx = sp[0]; c.sy = sp[1]; c.x = gx(sp[0]); c.z = gy(sp[1]); c.nb = K.mut === 'mega' ? 2 : 1; c.rg = K.mut === 'mega' ? 5 : 2; c.sp = 62; }
     if (id === 'ball') spot(c, i); K.l.push(c); if (p.pad) p.pad.hit = 0;
   });
-  if (id === 'coins') for (i = 0; i < 16; i++) coin();
+  if (id === 'rally') rallySet(); if (id === 'coins') for (i = 0; i < 16; i++) coin();
   if (id === 'bomb') { K.bombs = []; for (i = 0; i < (l.length > 6 ? 3 : l.length > 4 ? 2 : 1); i++) K.bombs.push({ by: null, t: 0, cd: 0 }); arm(); }
   if (id === 'ball') K.b = { x: 240, z: 133, vx: 0, vz: 0, h: 0, vh: 0, r: 0 };
   if (id === 'bomber') { K.gr = []; for (j = 0; j < 9; j++) { K.gr.push([]); for (i = 0; i < 23; i++) K.gr[j].push(i % 2 && j % 2 ? 1 : Math.random() < .62 ? 2 : 0); } [[0, 0], [22, 8], [22, 0], [0, 8], [11, 0], [11, 8], [0, 4], [22, 4]].forEach(function (s) { [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0]].forEach(function (o) { var q = K.gr[s[1] + o[1]]; if (q && q[s[0] + o[0]] === 2) q[s[0] + o[0]] = 0; }); }); K.bs = []; K.fl = []; K.pu = []; K.reg = 6; }
@@ -3154,7 +3156,7 @@ function anim(set, x, y, d) { AR.fx.push({ a: set, x: x, y: y, t: d || .4, T: d 
 function pop(x, y, s, col) { AR.fx.push({ s: s, x: x, y: y, vx: 0, vy: -26, t: .9, c: col || '#ffd34d', g: 0 }); }
 function feed(s) { AR.fd.push({ s: up(s), t: 2 }); if (AR.fd.length > 1) AR.fd.shift(); }
 function nm(c) { var p = c && P(c.id); return p ? p.name : ''; }
-function score(c, v) { c.v += v; var a = K.id === 'ships' || K.id === 'bomber' || K.id === 'ball', x = a ? c.x : sx(c), y = a ? c.z - 30 : sy(c) - 36; if (c.sink > 0) y = Math.max(60, y); pop(x, y, (v > 0 ? '+' : '') + v, v > 0 ? '#ffd34d' : '#ff6f7d'); }
+function score(c, v) { c.v += v; var a = K.id === 'rally' || K.id === 'ships' || K.id === 'bomber' || K.id === 'ball', x = a ? c.x : sx(c), y = a ? c.z - 30 : sy(c) - 36; if (c.sink > 0) y = Math.max(60, y); pop(x, y, (v > 0 ? '+' : '') + v, v > 0 ? '#ffd34d' : '#ff6f7d'); }
 /* ---------- Λογική εξέδρας ---------- */
 function coin(x, z, big) { var a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * 9.6, drop = x !== undefined; if (big === undefined) big = Math.random() < .09; K.coins.push({ x: drop ? x : Math.cos(a) * r, z: drop ? z : Math.sin(a) * r, vx: drop ? (Math.random() - .5) * 13 : 0, vz: drop ? (Math.random() - .5) * 13 : 0, v: big ? 5 : 1, w: drop ? .5 : 0, h: drop ? 1 : 9, p: rnd(4) }); }
 function arm() { var l = shuf(free().filter(alive)); K.bombs.forEach(function (b, i) { b.by = l[i] ? l[i].id : null; b.t = 11 + Math.random() * 6; b.cd = .8; }); Snd.join(); }
@@ -3259,17 +3261,17 @@ function wind3(dt) { // ο αέρας αλλάζει κατεύθυνση κάθ
   var k = K, w = k.id === 'ships' || k.id === 'ball' ? 21 : 2.5; k.wt -= dt; if (k.wt < 0) { k.wt = 5 + Math.random() * 4; k.wa += 1.6 + Math.random() * 3; feed('Ο αέρας γύρισε!'); Snd.whoosh(); } var x = Math.cos(k.wa) * w * dt, z = Math.sin(k.wa) * w * dt;
   k.l.forEach(function (c) { if (!alive(c) || c.y > .5) return; c.x += x; c.z += z; }); if (k.b) { k.b.vx += x * 1.6; k.b.vz += z * 1.6; }
 }
-var NV = null;
+var NV = null; function a3(k) { return k.id === 'ships' || k.id === 'rally'; }
 function night3(x) { // σκοτάδι με φως γύρω από κάθε παίκτη
   if (!NV) { NV = cnv(PW, PH); NV.l = [58, 40, 26].map(function (r, i) { var c = cnv(r * 2, r * 2); ell(c.x, r, r, r - 1, Math.round(r * .8), 'rgba(0,0,0,' + [.4, .55, 1][i] + ')'); return c; }); }
   var y = NV.x, k = K; function L(px, py) { NV.l.forEach(function (c) { y.drawImage(c, Math.round(px - c.width / 2), Math.round(py - c.height / 2)); }); }
   y.globalCompositeOperation = 'source-over'; y.clearRect(0, 0, PW, PH); y.fillStyle = 'rgba(8,8,34,.93)'; y.fillRect(0, 0, PW, PH); y.globalCompositeOperation = 'destination-out';
-  k.l.forEach(function (c) { if (c.sink > 0) return; var a = k.id === 'ships' || k.id === 'bomber' || k.id === 'ball'; L(a ? c.x : sx(c), (a ? c.z : sy(c)) - 12); }); if (k.b) L(k.b.x, k.b.z); (k.fl || []).forEach(function (f) { L(gx(f.i), gy(f.j)); }); if (k.gift) L(k.id === 'ships' ? k.gift.x : sx(k.gift), k.id === 'ships' ? k.gift.z : sy(k.gift)); x.drawImage(NV, 0, 0);
+  k.l.forEach(function (c) { if (c.sink > 0) return; var a = k.id === 'rally' || k.id === 'ships' || k.id === 'bomber' || k.id === 'ball'; L(a ? c.x : sx(c), (a ? c.z : sy(c)) - 12); }); if (k.b) L(k.b.x, k.b.z); (k.fl || []).forEach(function (f) { L(gx(f.i), gy(f.j)); }); if (k.gift) L(a3(k) ? k.gift.x : sx(k.gift), a3(k) ? k.gift.z : sy(k.gift)); x.drawImage(NV, 0, 0);
 }
 function tick3(dt) {
   var k = K; if (k.hs > 0) { k.hs -= dt; return; } k.t += dt; if (k.big > 0) k.big -= dt; if (k.mut === 'wind') wind3(dt);
   k.l.forEach(function (c) { var p = P(c.id), pd = p && p.pad || {}, st = pd.at && now() - pd.at < 1500; c.ix = st ? pd.x || 0 : 0; c.iz = st ? pd.y || 0 : 0; if (k.mut === 'mirror') { c.ix = -c.ix; c.iz = -c.iz; } c.hit = pd.hit; pd.hit = 0; c.in_ = Math.sqrt(c.ix * c.ix + c.iz * c.iz); if (c.in_ > .2 && c.dash <= 0 && k.id !== 'bomber') { c.fx = c.ix / c.in_; c.fz = c.iz / c.in_; } c.cd -= dt; c.dash -= dt; c.stun -= dt; c.inv -= dt; c.byT -= dt; if (c.fl > 0) c.fl -= dt; if (c.kick > 0) c.kick -= dt; });
-  (k.id === 'ships' ? sea : k.id === 'bomber' ? bomber : k.id === 'ball' ? derby : plate)(dt, k.l);
+  (k.id === 'rally' ? rally : k.id === 'ships' ? sea : k.id === 'bomber' ? bomber : k.id === 'ball' ? derby : plate)(dt, k.l);
 }
 /* ---------- Ζωγραφική ---------- */
 function ell(x, cx, cy, rx, ry, col) { x.fillStyle = col; for (var y = -ry; y <= ry; y++) { var w = Math.round(rx * Math.sqrt(1 - y * y / (ry * ry + .5))); x.fillRect(Math.round(cx) - w, Math.round(cy) + y, w * 2, 1); } }
@@ -3292,7 +3294,7 @@ function tile3(v) {
 function draw3(x, dt) {
   var k = K, l = k.l, L = [], O = [], best = Math.max.apply(null, l.map(function (c) { return c.v; })), lead = l.filter(function (c) { return c.v === best; }); function crown(c) { return lead.length === 1 && lead[0] === c && best > 0 && k.id !== 'gun' && k.id !== 'ball'; }
   function lab(c, px, py) { L.push({ x: px, y: py, s: c.nm, c: shd(c.pc, .35), cr: crown(c) }); }
-  if (k.id === 'ships') {
+  if (k.id === 'rally') drawRally(x, O, lab); else if (k.id === 'ships') {
     if (k.gift) O.push([k.gift.z, function () { x.drawImage(IT.gift, Math.round(k.gift.x - 7), Math.round(k.gift.z - 8 + Math.sin(AR.t * 3) * 1.5)); }]);
     l.forEach(function (c) { if (c.sink > 0) return; O.push([c.z, function () { var n = ((Math.round(c.f / 6.2832 * 24) % 24) + 24) % 24, py = Math.round(c.z + Math.sin(AR.t * 2 + c.x * .05)); ell(x, c.x, c.z + 5, 17, 6, 'rgba(10,20,50,.4)'); if (c.inv > 0 && Math.floor(AR.t * 12) % 2) return; x.drawImage(c.s[n], Math.round(c.x) - 22, py - 20); if (c.fl > 0) { x.globalAlpha = .6; anim([IT.boom[0]], c.x, c.z, .03); x.globalAlpha = 1; } for (var i = 0; i < 3; i++) { x.fillStyle = INK; x.fillRect(Math.round(c.x) - 10 + i * 7, py + 17, 7, 4); x.fillStyle = i < c.hp ? '#5fe08a' : '#5a2b3a'; x.fillRect(Math.round(c.x) - 9 + i * 7, py + 18, 5, 2); } }]); lab(c, c.x, c.z - 30); });
     k.shots.forEach(function (s) { O.push([s.z, function () { ell(x, s.x, s.z + 6, 4, 1, 'rgba(10,20,50,.4)'); x.drawImage(IT.ball, Math.round(s.x) - 5, Math.round(s.z) - 6); }]); });
@@ -3321,7 +3323,7 @@ function hud(x) {
   var k = K, l = G.P.map(function (p) { return k.c[p.id]; }).filter(function (c) { return c; }), n = l.length, w = Math.min(96, Math.floor(PW / n)), x0 = Math.round((PW - w * n) / 2), a = ARENAS[k.id], best = Math.max.apply(null, l.map(function (c) { return c.v; }));
   x.fillStyle = '#1a1730'; x.fillRect(0, HUDY, PW, PH - HUDY); x.fillStyle = '#ffd34d'; x.fillRect(0, HUDY, PW, 1); x.fillStyle = '#4a3f7a'; x.fillRect(0, HUDY + 1, PW, 1);
   l.forEach(function (c, i) { var X = x0 + i * w, q = c.v === best && best > 0 && k.id !== 'ball'; x.fillStyle = shd(c.col, -.45); x.fillRect(X + 1, HUDY + 4, w - 2, 40); x.fillStyle = c.col; x.fillRect(X + 1, HUDY + 4, w - 2, 2); x.fillRect(X + 1, HUDY + 42, w - 2, 2); x.drawImage(c.hd, 1, 1, 22, 20, X + 3, HUDY + 9, 22, 20);
-    if (k.id === 'gun') { for (var h = 0; h < 3; h++) { x.globalAlpha = h < c.lives ? 1 : .2; x.drawImage(IT.heart, X + 26 + h * 10, HUDY + 14); } x.globalAlpha = 1; } else put(x, String(k.id === 'ball' ? c.gl : c.v), X + (w + 26) / 2, HUDY + 9, q ? '#ffd34d' : '#fff4d6', .5, String(c.v).length > 2 && w < 70 ? 1 : 2); put(x, c.nm, X + w / 2, HUDY + 31, '#fff4d6', .5); });
+    if (k.id === 'gun') { for (var h = 0; h < 3; h++) { x.globalAlpha = h < c.lives ? 1 : .2; x.drawImage(IT.heart, X + 26 + h * 10, HUDY + 14); } x.globalAlpha = 1; } else put(x, k.id === 'rally' ? (1 + l.filter(function (o) { return o.v > c.v; }).length) + 'ος' : String(k.id === 'ball' ? c.gl : c.v), X + (w + 26) / 2, HUDY + 9, q ? '#ffd34d' : '#fff4d6', .5, k.id === 'rally' ? (w < 80 ? 1 : 2) : String(c.v).length > 2 && w < 70 ? 1 : 2); put(x, c.nm, X + w / 2, HUDY + 31, '#fff4d6', .5); });
   x.fillStyle = '#1a1730'; x.fillRect(0, 0, PW, 17); x.fillStyle = '#ffd34d'; x.fillRect(0, 17, PW, 1); var fd = AR.fd[AR.fd.length - 1]; if (fd) { x.fillStyle = '#e4432d'; x.fillRect(0, 0, PW - 126, 17); put(x, fd.s, 5, 4, '#fff4d6'); } else { put(x, k.mut ? up(MUT[k.mut][0]) : 'ΣΤΟΧΟΣ', 5, 4, k.mut ? '#7be3ff' : '#ffd34d'); put(x, up(a.g), k.mut ? txt(up(MUT[k.mut][0]), '#7be3ff').width + 12 : 60, 4); }
   var s = ST && ST.o.clock ? Math.max(0, Math.ceil((paused ? ST.left : ST.end - now()) / 1000)) : Math.round(a.d * (G.dx || 1)), hot = s <= 10 && k.on; x.fillStyle = '#1a1730'; x.fillRect(PW - 44, 0, 44, 25); x.fillStyle = hot ? '#e4432d' : '#ffd34d'; x.fillRect(PW - 44, 25, 44, 1); x.fillRect(PW - 45, 17, 1, 9); put(x, String(s), PW - 22, hot && Math.floor(AR.t * 4) % 2 ? 1 : 2, hot ? '#ff6f5a' : '#fff4d6', .5, 2); x.fillStyle = '#4a3f7a'; x.fillRect(PW - 122, 6, 70, 5); x.fillStyle = hot ? '#ff6f5a' : '#5fe08a'; x.fillRect(PW - 122, 6, Math.round(70 * Math.min(1, s / (a.d * (G.dx || 1)))), 5);
   if (k.id === 'ball') { x.fillStyle = '#1a1730'; x.fillRect(196, 20, 88, 22); put(x, String(k.g[0]), 216, 23, '#ff7a66', .5, 2); put(x, '-', 240, 23, '#fff4d6', .5, 2); put(x, String(k.g[1]), 264, 23, '#7fb2ff', .5, 2); }
@@ -3329,14 +3331,60 @@ function hud(x) {
 }
 function parade(x) { if (AR.sc !== 'ball') { block(x, 0, 217, PW, 20, '#8a5a38', 8); x.fillStyle = '#5b3a29'; for (var i = 0; i < PW; i += 16) { x.fillRect(i, 217, 1, 12); if (i % 64 === 0) x.fillRect(i, 236, 5, 16); } } G.P.slice(0, 8).forEach(function (p, i) { var s = heroSet(p), q = (AR.t * 34 + i * 62) % (PW + 60) - 30; ell(x, q, 226, 9, 3, 'rgba(10,20,50,.4)'); x.drawImage(s[2][Math.floor(AR.t * 7 + i) % 4], Math.round(q) - 12, 193); }); }
 function frame3(ts) {
-  loop3 = requestAnimationFrame(frame3); var A = AR, x = A.x, raw = A.last ? (ts - A.last) / 1000 : .016, dt = Math.min(.1, raw); A.last = ts; if (paused) { return; } A.t += dt; A.fps = A.fps ? A.fps * .97 + .03 / Math.max(.004, raw) : 60;
-  if (K && K.on && ST) { A.acc = (A.acc || 0) + dt; var n = 0; while (A.acc >= 1 / 60 && n++ < 7) { if (K && K.on) tick3(K.mut === 'turbo' ? 1 / 42 : 1 / 60); A.acc -= 1 / 60; } if (A.acc > .1) A.acc = 0; }
+  loop3 = requestAnimationFrame(frame3); var A = AR, x = A.x, raw = A.last ? (ts - A.last) / 1000 : .016, dt = Math.min(.1, raw); A.last = ts; if (paused) { return; } A.t += dt; if (K && K.on && A.sh > A.sp0 + .05 && !(A.hs > 0)) A.hs = .07; A.sp0 = A.sh; A.fps = A.fps ? A.fps * .97 + .03 / Math.max(.004, raw) : 60;
+  if (A.hs > 0) A.hs -= dt; else if (K && K.on && ST) { A.acc = (A.acc || 0) + dt; var n = 0; while (A.acc >= 1 / 60 && n++ < 7) { if (K && K.on) tick3(K.mut === 'turbo' ? 1 / 42 : 1 / 60); A.acc -= 1 / 60; } if (A.acc > .1) A.acc = 0; }
   var S0 = scene(A.sc); A.sh = Math.max(0, A.sh - dt); var ox = A.sh > 0 ? Math.round((Math.random() - .5) * 7 * Math.min(1, A.sh * 4)) : 0, oy = A.sh > 0 ? Math.round((Math.random() - .5) * 5 * Math.min(1, A.sh * 4)) : 0;
   x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(S0[Math.floor(A.t * 4) % S0.length], 0, 0); x.setTransform(1, 0, 0, 1, ox, oy);
-  if (A.sc === 'port' && !K && !A.draw) { var pl = platform(150); x.drawImage(pl, 240 - pl.width / 2, CY - pl.rh - 1); } if (K) { draw3(x, dt); if (K.mut === 'night') night3(x); if (K.mut === 'wind') { var wx = Math.cos(K.wa), wz = Math.sin(K.wa); x.fillStyle = 'rgba(223,232,255,.5)'; for (var wi = 0; wi < 16; wi++) { var wp = (A.t * 90 + wi * 71) % 560; x.fillRect(Math.round((((wi * 97 + wx * wp) % 480) + 480) % 480), Math.round(((((wi * 53 + wz * wp) % 190) + 190) % 190) + 24), Math.abs(wx) > .5 ? 11 : 2, Math.abs(wx) > .5 ? 1 : 8); } } } else if (A.draw) A.draw(x, dt); else if (A.sc !== 'bomber') parade(x);
+  if (A.sc === 'port' && !K && !A.draw) { var pl = platform(150); x.drawImage(pl, 240 - pl.width / 2, CY - pl.rh - 1); } if (K) { draw3(x, dt); if (K.mut === 'night') night3(x); if (K.mut === 'wind') { var wx = Math.cos(K.wa), wz = Math.sin(K.wa); x.fillStyle = 'rgba(223,232,255,.5)'; for (var wi = 0; wi < 16; wi++) { var wp = (A.t * 90 + wi * 71) % 560; x.fillRect(Math.round((((wi * 97 + wx * wp) % 480) + 480) % 480), Math.round(((((wi * 53 + wz * wp) % 190) + 190) % 190) + 24), Math.abs(wx) > .5 ? 11 : 2, Math.abs(wx) > .5 ? 1 : 8); } } } else if (A.draw) A.draw(x, dt); else if (A.sc !== 'bomber' && A.sc.slice(0, 5) !== 'rally') parade(x);
   A.fx = A.fx.filter(function (f) { f.t -= dt; if (f.t <= 0) return false; if (f.a) { var s = f.a[Math.min(f.a.length - 1, Math.floor((1 - f.t / f.T) * f.a.length))]; x.drawImage(s, Math.round(f.x - s.width / 2), Math.round(f.y - s.height / 2)); return true; } f.vy += f.g * dt; f.x += f.vx * dt; f.y += f.vy * dt; if (f.s) put(x, f.s, f.x, f.y, f.c, .5); else { x.fillStyle = f.c; x.fillRect(Math.round(f.x), Math.round(f.y), f.w, f.w); } return true; });
   if (A.sc === 'port' || A.sc === 'ships') { x.fillStyle = '#dfe8ff'; A.snow.forEach(function (s, i) { s[1] += s[2] * dt; s[0] += Math.sin(A.t + i) * 6 * dt; if (s[1] > PH) { s[1] = 0; s[0] = Math.random() * PW; } x.fillRect(Math.round(s[0]), Math.round(s[1]), 1 + i % 2, 1 + i % 2); }); }
   A.fd = A.fd.filter(function (f) { return (f.t -= dt) > 0; }); x.setTransform(1, 0, 0, 1, 0, 0); if (K && document.body.className.indexOf('play3') > 0) hud(x);
+}
+</script><script>/* Ράλι Ναυπάκτου: πίστα από ψηλά, 8 αυτοκινητάκια, γύροι και τούρμπο */
+ARENAS.rally = { n: 'Ράλι Ναυπάκτου', g: 'Τερμάτισε πρώτος', r: 'Στρίβεις με τον μοχλό, το γκάζι είναι αυτόματο όσο τον κρατάς. Το κουμπί δίνει τούρμπο. Στο χορτάρι κόβεις ταχύτητα.', d: 85, b: 'Τούρμπο', h: 'Σπρώξε τον μοχλό προς τα εκεί που θες να πας.', sc: 'rally', s: 'Πάρκινγκ δεν έχει. Όπως πάντα.' };
+var TRK = {}, TRV = 0, TW = 19; // TRV 0 = καλοκαιρινή πίστα, 1 = χιονισμένη
+function track() { // κλειστή καμπύλη από σημεία ελέγχου
+  if (TRK[TRV]) return TRK[TRV]; var p = TRV ? [[130, 197], [250, 197], [360, 196], [430, 184], [450, 136], [436, 78], [384, 58], [334, 82], [320, 132], [272, 148], [236, 112], [224, 66], [170, 56], [112, 62], [96, 108], [52, 130], [42, 170], [72, 194]] : [[130, 196], [250, 197], [380, 194], [440, 160], [438, 98], [392, 60], [332, 64], [304, 104], [292, 142], [248, 153], [208, 136], [192, 92], [152, 62], [88, 60], [45, 94], [43, 150], [68, 188]], n = p.length, o = [], i, j;
+  for (i = 0; i < n; i++) for (j = 0; j < 16; j++) { var a = p[(i + n - 1) % n], b = p[i], c = p[(i + 1) % n], d = p[(i + 2) % n], t = j / 16, q = [0, 1].map(function (k) { return .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); }); o.push(q); }
+  return TRK[TRV] = o;
+}
+function rallyBg(x, v) {
+  TRV = v; var i, j, T = track(), n = T.length, G4 = v ? ['#b9c9e6', '#cddaf0', '#d6e2f5'] : ['#3b7f4a', '#46945a', '#4a9a5e'], R4 = v ? ['#4c5478', '#58618a', '#636c96'] : ['#56516e', '#625d7c', '#6c6788'], tx = v ? 146 : 100, px = v ? 386 : 372, lf = v ? ['#3d6a72', '#e8f1ff', '#ffffff'] : ['#24573a', '#2f8a5a', '#5fc07a']; prs = 31; for (j = 0; j < PH; j++) for (i = 0; i < PW; i++) { var c = dit(i, j) > .86 ? G4[0] : (Math.floor(i / 24) + Math.floor(j / 24)) % 2 ? G4[1] : G4[2]; x.fillStyle = c; x.fillRect(i, j, 1, 1); }
+  T.forEach(function (q) { ell(x, q[0], q[1] + 3, TW + 4, TW + 3, 'rgba(20,40,40,.35)'); }); T.forEach(function (q, i) { ell(x, q[0], q[1], TW + 3, TW + 2, Math.floor(i / 5) % 2 ? '#fff4d6' : '#e4432d'); }); T.forEach(function (q) { ell(x, q[0], q[1], TW, TW - 1, R4[0]); }); T.forEach(function (q) { ell(x, q[0], q[1], TW - 3, TW - 4, R4[1]); });
+  for (i = 0; i < 700; i++) { var q = T[Math.floor(pr() * n)]; x.fillStyle = pr() < .5 ? R4[2] : R4[0]; x.fillRect(Math.round(q[0] + (pr() - .5) * 26), Math.round(q[1] + (pr() - .5) * 26), 2, 1); } T.forEach(function (q, i) { if (i % 14 < 6) { x.fillStyle = '#e8d3a0'; x.fillRect(Math.round(q[0]), Math.round(q[1]), 2, 2); } });
+  for (j = 0; j < 9; j++) for (i = 0; i < 2; i++) { x.fillStyle = (i + j) % 2 ? '#fff' : '#14121f'; x.fillRect(Math.round(T[8][0]) + i * 4, Math.round(T[8][1]) - 18 + j * 4, 4, 4); }
+  ell(x, px, 128, 34, 19, v ? '#eef5ff' : '#d9b878'); ell(x, px, 127, 31, 16, v ? '#8fc4e8' : '#1c5380'); ell(x, px - 4, 125, 22, 9, v ? '#b5def5' : '#236a93'); x.fillStyle = v ? '#ffffff' : '#a8ecee'; [[-22, 122], [0, 131], [12, 120], [-10, 117]].forEach(function (a) { x.fillRect(px + a[0], a[1], 7, 1); });
+  bigTower(x, tx, 112, 34, 40); [[28, 124, '#c96f4a'], [50, 140, '#d9a860'], [-18, 132, '#b8607a']].forEach(function (h) { var X = tx + h[0]; block(x, X, h[1], 20, 18, '#e8d9c0', 9); x.fillStyle = v ? '#ffffff' : h[2]; x.fillRect(X - 2, h[1] - 6, 24, 8); x.fillStyle = shd(h[2], -.3); x.fillRect(X - 2, h[1], 24, 2); x.fillStyle = '#ffd34d'; x.fillRect(X + 4, h[1] + 10, 3, 4); x.fillRect(X + 13, h[1] + 10, 3, 4); });
+  [[14, 40], [18, 208], [246, 62], [262, 90], [232, 104], [246, 120], [466, 48], [468, 206], [12, 120], [160, 168], [326, 172], [400, 168], [346, 100], [404, 98], [282, 50], [270, 74], [292, 88], [56, 64], [30, 90], [58, 96], [190, 158], [110, 160], [470, 110]].filter(function (a) { return T.every(function (q) { return Math.abs(q[0] - a[0]) > 31 || Math.abs(q[1] - a[1]) > 30 || (q[0] - a[0]) * (q[0] - a[0]) + (q[1] - a[1]) * (q[1] - a[1]) > 950; }) && Math.abs(a[0] - px) + Math.abs(a[1] - 128) > 38; }).sort(function (a, b) { return a[1] - b[1]; }).forEach(function (a) { ell(x, a[0] + 2, a[1] + 6, 8, 4, 'rgba(20,40,40,.4)'); x.fillStyle = '#5b341f'; x.fillRect(a[0] - 1, a[1] + 1, 3, 6); ell(x, a[0], a[1] - 3, 8, 7, lf[0]); ell(x, a[0] - 1, a[1] - 5, 6, 5, lf[1]); x.fillStyle = lf[2]; x.fillRect(a[0] - 4, a[1] - 9, 3, 2); });
+}
+var CRS = {};
+function carSet(col) { // 24 κατευθύνσεις
+  if (CRS[col]) return CRS[col]; var b = cnv(28, 28), x = b.x, o = [], i, L = shd(col, .35), D = shd(col, -.3); function r(a, q, w, h, c) { x.fillStyle = c; x.fillRect(a, q, w, h); }
+  r(7, 7, 5, 3, INK); r(7, 18, 5, 3, INK); r(18, 7, 5, 3, INK); r(18, 18, 5, 3, INK); r(5, 9, 19, 10, col); r(24, 10, 2, 8, col); r(5, 9, 19, 2, L); r(5, 17, 19, 2, D); r(4, 9, 2, 10, D); r(3, 8, 2, 12, '#2a2638'); r(16, 10, 4, 8, '#bfeaff'); r(16, 10, 1, 8, '#6fa8c8'); r(9, 11, 6, 6, L); r(11, 13, 9, 2, '#fff4d6'); r(25, 10, 1, 2, '#fff3b0'); r(25, 16, 1, 2, '#fff3b0');
+  var s = x.getImageData(0, 0, 28, 28).data; for (i = 0; i < 24; i++) { var c = cnv(30, 28), d = c.x.createImageData(30, 28), a = i / 24 * 6.2832, ca = Math.cos(a), sa = Math.sin(a), u, v; for (v = 0; v < 28; v++) for (u = 0; u < 30; u++) { var dx = u - 14.5, dy = (v - 13.5) / .92, px = Math.round(dx * ca + dy * sa + 14), py = Math.round(-dx * sa + dy * ca + 13.5), j = (py * 28 + px) * 4, t = (v * 30 + u) * 4; if (px >= 0 && px < 28 && py >= 0 && py < 28 && s[j + 3] > 127) { d.data[t] = s[j]; d.data[t + 1] = s[j + 1]; d.data[t + 2] = s[j + 2]; d.data[t + 3] = 255; } } c.x.putImageData(d, 0, 0); o.push(outline(c)); }
+  return CRS[col] = o;
+}
+function rallySet() { // θέσεις εκκίνησης, δύο δύο
+  TRV = AR.sc === 'rally2' ? 1 : 0; var k = K, T = track(); k.laps = (G.dx || 1) < 1 ? 2 : G.dx > 1 ? 5 : 3; k.fin = 0; k.l.forEach(function (c, i) { var j = (T.length + 3 - Math.floor(i / 2) * 6) % T.length, q = T[j]; c.x = q[0]; c.z = q[1] + (i % 2 ? 9 : -9); c.f = 0; c.sp = 0; c.s = carSet(c.col); c.ix0 = j; c.ds = j > 100 ? j - T.length : j; c.inv = 0; c.cd = 0; c.v = 0; });
+}
+function rally(dt, l) {
+  var k = K, T = track(), n = T.length; k.gt = (k.gt === undefined ? 5 : k.gt) - dt; if (k.gt <= 0 && !k.gift) { var g = T[rnd(n)]; k.gift = { x: g[0] + (Math.random() - .5) * 18, z: g[1] + (Math.random() - .5) * 16 }; }
+  l.forEach(function (c) {
+    var bd = 1e9, bi = c.ix0, i, j, dx, dz; for (i = -14; i <= 14; i++) { j = (c.ix0 + i + n) % n; dx = T[j][0] - c.x; dz = T[j][1] - c.z; if (dx * dx + dz * dz < bd) { bd = dx * dx + dz * dz; bi = j; } } if (bd > 3600) for (j = 0; j < n; j++) { dx = T[j][0] - c.x; dz = T[j][1] - c.z; if (dx * dx + dz * dz < bd && Math.abs(((j - c.ix0 + n * 1.5) % n) - n / 2) < 40) { bd = dx * dx + dz * dz; bi = j; } }
+    var st = ((bi - c.ix0 + n * 1.5) % n) - n / 2; c.ds += st; c.ix0 = bi; c.off = Math.sqrt(bd) > TW + 1; if (c.done) { c.in_ = 0; } else if (c.ds >= n * k.laps + 8) { c.done = 1; k.fin++; c.v = 100000 - k.fin; c.pl = k.fin; feed(k.fin === 1 ? nm(c) + ' τερμάτισε πρώτος!' : nm(c) + ': ' + k.fin + 'η θέση'); Snd.good(); bits(c.x, c.z, ['#ffd34d', '#fff', c.col], 26, 130); if (k.fin === 1) { Snd.fan(); k.big = 0; ST.end = Math.min(ST.end, now() + 16000); } if (k.fin >= l.length) ST.end = Math.min(ST.end, now() + 1500); } else c.v = Math.max(0, Math.floor(c.ds));
+    var lp = Math.min(k.laps, 1 + Math.max(0, Math.floor((c.ds - 8) / n))); if (lp > (c.lp || 1)) { c.lp = lp; pop(c.x, c.z - 22, lp === k.laps ? 'ΤΕΛΕΥΤΑΙΟΣ' : 'ΓΥΡΟΣ ' + lp, '#7be3ff'); Snd.tick(); }
+    if (c.stun > 0) { c.f += 11 * dt; } else if (c.in_ > .25) { var d = Math.atan2(c.iz, c.ix) - c.f; d = Math.atan2(Math.sin(d), Math.cos(d)); c.f += Math.max(-5.2 * dt, Math.min(5.2 * dt, d)); }
+    if (c.hit && c.cd <= 0 && c.stun <= 0 && !c.done) { c.bo = .75; c.cd = 4; Snd.whoosh(); bits(c.x, c.z, ['#ffb02e', '#fff3b0'], 8, 60); } if (c.bo > 0) { c.bo -= dt; if (Math.random() < .5) AR.fx.push({ x: c.x - Math.cos(c.f) * 11, y: c.z - Math.sin(c.f) * 10, vx: 0, vy: 0, t: .3, c: Math.random() < .5 ? '#ffb02e' : '#fff3b0', g: 0, w: 2 }); }
+    var top = c.in_ > .25 && c.stun <= 0 ? 104 * (c.bo > 0 ? 1.55 : 1) * (c.off ? .45 : 1) : 0; if (!c.done && l.length > 1 && k.lead && k.lead - c.ds > 70) top *= 1.07; c.sp += (top - c.sp) * Math.min(1, (top > c.sp ? 2.6 : 3.6) * dt); var gr = Math.min(1, (k.mut === 'ice' ? 1.6 : 7) * dt); c.vx += (Math.cos(c.f) * c.sp - c.vx) * gr; c.vz += (Math.sin(c.f) * c.sp * .94 - c.vz) * gr; c.x = Math.max(12, Math.min(468, c.x + c.vx * dt)); c.z = Math.max(34, Math.min(214, c.z + c.vz * dt));
+    if (c.off && c.sp > 25 && Math.random() < .25) AR.fx.push({ x: c.x, y: c.z + 5, vx: (Math.random() - .5) * 30, vy: -20, t: .35, c: '#8fd08a', g: 120, w: 1 });
+    if (k.gift && !c.done && Math.abs(k.gift.x - c.x) < 14 && Math.abs(k.gift.z - c.z) < 13) { k.gift = null; k.gt = 6; c.bo = 2; c.cd = 0; Snd.good(); feed(nm(c) + ': διπλό τούρμπο!'); }
+  });
+  k.lead = Math.max.apply(null, l.map(function (c) { return c.ds; }));
+  collide(l, function (a, b) { return a.done || b.done ? 0 : 15; }, function (a, b, dx, dz) { [[a, b, 1], [b, a, -1]].forEach(function (q) { if (q[0].bo > 0 && q[1].stun <= 0 && !(q[1].bo > 0) && q[1].inv <= 0) { q[1].stun = .6; q[1].inv = 2; q[1].vx += dx * 90 * q[2]; q[1].vz += dz * 90 * q[2]; Snd.pop(); AR.sh = .15; stat(q[0].id, 'ko'); anim([IT.boom[0], IT.boom[1]], (a.x + b.x) / 2, (a.z + b.z) / 2, .16); feed(nm(q[0]) + ' τράκαρε: ' + nm(q[1])); } }); });
+}
+function drawRally(x, O, lab) {
+  var k = K; if (k.gift) O.push([k.gift.z, function () { x.drawImage(IT.gift, Math.round(k.gift.x - 7), Math.round(k.gift.z - 8 + Math.sin(AR.t * 4) * 1.5)); }]);
+  k.l.forEach(function (c) { O.push([c.z, function () { var n = ((Math.round(c.f / 6.2832 * 24) % 24) + 24) % 24; ell(x, c.x, c.z + 4, 12, 6, 'rgba(20,16,40,.4)'); if (c.done) x.globalAlpha = .55; x.drawImage(c.s[n], Math.round(c.x) - 15, Math.round(c.z) - 14 - (c.sp > 40 ? Math.floor(AR.t * 14 + c.x) % 2 : 0)); x.globalAlpha = 1; if (c.cd <= 0 && !c.done) { x.fillStyle = '#ffd34d'; x.fillRect(Math.round(c.x) - 4, Math.round(c.z) + 13, 8, 2); } }]); lab(c, c.x, c.z - 24); });
 }
 </script><script>/* Τρία παιχνίδια παρέας: Προδότες στο Πλήρωμα, Το Ναυάγιο, Λόγια Λέξη Μίμηση */
 var MODES = {
@@ -3440,12 +3488,52 @@ function drawStage(x) {
   o.t.forEach(function (T, s) { var l = T.filter(function (id) { return P(id) && id !== o.ex; }); l.forEach(function (id, i) { var px = s ? 330 + i * 34 : 150 - i * 34, py = 216 + (i % 2) * 8, j = (AR.t - (o.jump || -9) < .7 && o.ex && T.indexOf(o.ex) >= 0) || o.win === s ? -Math.abs(Math.sin(AR.t * 11 + i)) * 9 : 0; who3(x, id, px, py + j, j ? 4 : 0, s ? 3 : 2); ringE(x, px, py, 10, 4, TEAM[s], 26); put(x, nm3(P(id)), px, 172 - (i % 2) * 10, s ? '#9cc4ff' : '#ff9d8a', .5); }); });
   if (o.ex && P(o.ex)) { var f = Math.floor(AR.t * 5) % 6; who3(x, o.ex, 240, 218, f === 1 ? 4 : f === 4 ? 1 : 0); put(x, nm3(P(o.ex)), 240, 173, '#ffd34d', .5); }
 }
+</script><script>/* Αστραπή: μικρές δοκιμασίες των 5 δευτερολέπτων. Κερδίζει μάτι, μνήμη και αντανακλαστικά. */
+var ICN = [['coin', 'Νόμισμα'], ['gem', 'Διαμάντι'], ['bomb', 'Βόμβα'], ['crown', 'Κορώνα'], ['heart', 'Καρδιά'], ['foot', 'Μπάλα'], ['gift', 'Δώρο']], CLN = [['ΚΟΚΚΙΝΟ', '#ff5a45'], ['ΠΡΑΣΙΝΟ', '#5fe08a'], ['ΜΠΛΕ', '#5a9bff'], ['ΚΙΤΡΙΝΟ', '#ffd34d'], ['ΡΟΖ', '#ff8fc0']];
+function icn(k) { return k === 'coin' ? IT.coin[0] : k === 'foot' ? IT.foot[0] : IT[k]; }
+function im4(x, s, px, py, z) { x.drawImage(s, Math.round(px - s.width * z / 2), Math.round(py - s.height * z / 2), s.width * z, s.height * z); }
+function near4(a, min) { var o = [a], d; while (o.length < 4) { d = a + rnd(7) - 3; if (d >= min && o.indexOf(d) < 0) o.push(d); } return shuf(o).map(function (v) { return [String(v), String(v)]; }); }
+var FL = {
+  stroop: function () { var a = shuf(CLN), ink = Math.random() < .55; return { h: ink ? 'Πάτα το χρώμα που βλέπεις' : 'Πάτα τη λέξη που διαβάζεις', pre: 2, o: shuf(a.slice(0, 4)).map(function (c) { return [c[0], c[0]]; }), a: ink ? a[1][0] : a[0][0], ask: function (x) { put(x, a[0][0], 240, 122, a[1][1], .5, 4); } }; },
+  count: function (hard) {
+    var n = (hard ? 9 : 6) + rnd(hard ? 9 : 7), it = ICN[rnd(3)], oth = ICN[3 + rnd(3)], L = [], i; for (i = 0; i < n + 4 + rnd(5); i++) L.push([i < n ? it[0] : oth[0], Math.random() * 2.4, 78 + Math.random() * 100, 150 + Math.random() * 70]);
+    return { h: 'Μέτρα: ' + it[1], pre: 5, o: near4(n, 1), a: String(n), q: 'Πόσα πέρασαν; (' + it[1] + ')', see: function (x, t) { L.forEach(function (c) { var X = 24 + (t - c[1]) * c[3]; if (X > 40 && X < 440) im4(x, icn(c[0]), X, c[2] + Math.sin(t * 6 + c[1] * 9) * 4, 2); }); } };
+  },
+  miss: function () {
+    var l = shuf(act()), g = l[rnd(l.length)], m = shuf(l.filter(function (p) { return p !== g; })); function row(x, r, t) { var w = Math.min(52, 380 / Math.max(1, r.length)); r.forEach(function (p, i) { var px = 240 + (i - (r.length - 1) / 2) * w, s = heroSet(p)[0][Math.floor(t * 5 + i) % 2 ? 0 : 3]; ell(x, px, 176, 12, 4, 'rgba(10,8,30,.5)'); x.drawImage(s, Math.round(px - 18), 124, 36, 54); }); }
+    return { h: 'Θυμήσου ποιοι είναι εδώ', pre: 3.4, o: l.map(function (p) { return [p.id, p.name, p.av, PCOL[p.col]]; }), a: g.id, an: g.name, q: 'Ποιος λείπει;', see: function (x, t) { row(x, l, t); }, ask: function (x, t) { row(x, m, t); } };
+  },
+  clock: function (hard) { var n = (hard ? 6 : 4) + rnd(5); return { h: 'Πάτα ακριβώς στα ' + n + ' δευτερόλεπτα', pre: 3, o: [['x', 'ΤΩΡΑ!']], time: n, q: 'Στα ' + n + ' δευτερόλεπτα. Χωρίς ρολόι!', ask: function (x, t) { put(x, t < 2 ? t.toFixed(1) : '?', 240, 116, t < 2 ? '#fff4d6' : '#ffd34d', .5, 6); } }; },
+  sum: function (hard) { var a = 3 + rnd(hard ? 9 : 6), b = 3 + rnd(7), c = 2 + rnd(hard ? 19 : 9), m = Math.random() < .5, r = a * b + (m ? -c : c), s = a + '×' + b + (m ? '-' : '+') + c; return { h: 'Κάνε την πράξη', pre: 1.6, o: near4(r, 0), a: String(r), q: 'Πόσο κάνει;', ask: function (x) { put(x, s.replace('×', 'x'), 240, 118, '#fff4d6', .5, 5); } }; },
+  order: function (hard) { var n = hard ? 6 : 4, l = shuf(ICN).slice(0, n), w = rnd(n), nxt = rnd(2) && w < n - 1; return { h: 'Θυμήσου τη σειρά', pre: n * .75 + .5, o: shuf(l).map(function (i) { return [i[0], i[1]]; }), a: nxt ? l[w + 1][0] : l[w][0], an: nxt ? l[w + 1][1] : l[w][1], q: nxt ? 'Τι ήρθε μετά από: ' + l[w][1] + ';' : 'Ποιο ήταν το ' + (w + 1) + 'ο;', see: function (x, t) { var i = Math.floor(t / .75); if (l[i] && t % .75 < .62) { im4(x, icn(l[i][0]), 240, 134, 6); put(x, String(i + 1), 240, 178, '#ffd34d', .5, 2); } } }; },
+  react: function () { var tg = 2 + Math.random() * 3.2, fk = Math.random() < .5 ? tg * .55 : 99, wd = ['ΠΑΠΑΚΙ', 'ΠΑΤΑΤΑ', 'ΠΑΤΕΡΑΣ', 'ΠΑΤΡΑ'][rnd(4)]; return { h: 'Πάτα μόλις δεις «ΠΑΤΑ»', pre: 2.4, o: [['x', 'ΠΑΤΑ!']], tg: tg, q: 'Περίμενε το «ΠΑΤΑ». Μην ξεγελαστείς!', ask: function (x, t) { if (t > tg) { x.fillStyle = Math.floor(t * 8) % 2 ? '#35a36b' : '#2b8a5a'; x.fillRect(60, 84, 360, 100); put(x, 'ΠΑΤΑ!', 240, 112, '#fff', .5, 6); } else if (t > fk && t < fk + .9) put(x, wd, 240, 116, '#ff8f7d', .5, 5); else put(x, '...', 240, 116, '#fff4d6', .5, 5); } }; },
+  odd: function () { var p = shuf(act())[0], q = { av: (p.av || []).slice(), col: p.col }, w = rnd(5), rw = rnd(2), r = rnd(3); if (r === 0) q.col = (p.col + 3) % 8; else q.av[r === 1 ? 1 : 4] = ((q.av[r === 1 ? 1 : 4] || 0) + 1 + rnd(3)) % AVN[r === 1 ? 1 : 4]; return { h: 'Βρες τον διαφορετικό', pre: 1.6, o: [0, 1, 2, 3, 4].map(function (i) { return [String(i), 'Στήλη ' + (i + 1)]; }), a: String(w), an: 'Στήλη ' + (w + 1), q: 'Σε ποια στήλη είναι ο διαφορετικός;', ask: function (x, t) { for (var j = 0; j < 2; j++) for (var i = 0; i < 5; i++) { var X = 120 + i * 60, s = heroSet(i === w && j === rw ? q : p)[0][0]; x.drawImage(s, X - 16, 72 + j * 52 + (Math.floor(t * 3 + i) % 2), 32, 48); if (!j) put(x, String(i + 1), X, 182, '#ffd34d', .5, 2); } } }; }
+};
+function gFlash() {
+  var H = HG('m'), n = +opt(H, 'l'), hard = opt(H, 'h') === '1', i = 0, bag = [], cs = ['plum', 'navy', 'green', 'orange', 'petrol', 'pink'], sec = hard ? 5 : 7; G.nostrip = true; bg('plum');
+  show(9, '<div class="tcard"><h1 class="huge">Αστραπή</h1><p class="lead">' + n + ' μικρές δοκιμασίες. Κοιτάς την τηλεόραση, απαντάς στο κινητό. Σωστό και γρήγορο δίνει τους περισσότερους πόντους.</p></div>', next, { music: 'party', fx: Snd.fan, say: 'Βάλτε τα γυαλιά σας. Όσοι έχετε.', view: function () { return { k: 'info', t: 'Αστραπή', b: 'Ετοιμάσου', s: 'Τα μάτια στην τηλεόραση, ο αντίχειρας στο κινητό.' }; } });
+  function next() {
+    clearD(); if (i >= n) return podium(); i++; G.mult = i > n - 3 ? 2 : 1; G.nostrip = false; if (!bag.length) bag = shuf(Object.keys(FL)); var c = FL[bag.pop()](hard), t0; if (c.o.length < 2 && c.a) return next(); bg(cs[i % cs.length]); title('Δοκιμασία ' + i + ' από ' + n + (G.mult > 1 ? ', διπλοί πόντοι' : ''));
+    function dr(fn, big) { t0 = AR.t; AR.draw = function (x) { drawStudio(x); if (fn) fn(x, AR.t - t0); if (big) big(x); }; }
+    dr(c.see); show(c.pre, '<h1 class="fh">' + c.h + '</h1>', function () {
+      var sp = 3, at, T = {}, W = c.time ? c.time + 2.5 : c.tg ? c.tg + 2.5 : sec; step({ dur: W, clock: !c.time && !c.tg, full: false, music: c.time ? '' : 'race', render: function () { S('<h1 class="fh">' + esc(c.q || c.h) + '</h1>'); dr(c.ask); at = now(); if (c.tg) setTimeout(function () { if (AR) Snd.good(); }, c.tg * 1000); },
+        view: function () { return { k: 'pick', q: c.q || c.h, o: c.o, two: c.o.length > 3 ? 1 : 0 }; }, check: function (d) { return c.o.some(function (o) { return o[0] === d; }) ? '' : 'Διάλεξε.'; }, onans: function (p) { T[p.id] = (now() - at) / 1000; var s = ST; if ((c.time || c.tg) && act().every(function (q) { return T[q.id] !== undefined; })) s.end = Math.min(s.end, now() + 500); },
+        next: function (A) {
+          var r = Object.keys(A).filter(function (id) { return P(id) && (c.time ? Math.abs(T[id] - c.time) < 2.5 : c.tg ? T[id] >= c.tg : A[id] === c.a); }).sort(function (a, b) { return c.time ? Math.abs(T[a] - c.time) - Math.abs(T[b] - c.time) : T[a] - T[b]; });
+          r.forEach(function (id, k) { add(id, [500, 400, 350][k] || 300); }); if (r[0]) stat(r[0], 'fast'); r.slice(0, sp);
+          var ans1 = c.time ? 'Στόχος: ' + c.time + ' δευτερόλεπτα' : c.tg ? (r.length ? 'Πιο γρήγορος!' : 'Όλοι βιάστηκαν') : 'Σωστό: ' + (c.an || c.a);
+          dr(function (x, t) { r.slice(0, 4).forEach(function (id, k) { var m = Math.min(4, r.length), X = 240 + (k - (m - 1) / 2) * 78, z = k ? 2 : 3, s = heroSet(P(id))[0][Math.floor(t * 6 + k) % 2 ? 0 : 3], hp = Math.abs(Math.sin(t * 7 + k)) * (k ? 4 : 9); ell(x, X, 176, 9 * z, 3 * z, 'rgba(10,8,30,.5)'); x.drawImage(s, Math.round(X - s.width * z / 2), Math.round(178 - s.height * z - hp), s.width * z, s.height * z); }); if (!r.length) act().forEach(function (p, k, a) { var X = 240 + (k - (a.length - 1) / 2) * 42; ell(x, X, 176, 12, 4, 'rgba(10,8,30,.5)'); x.drawImage(heroSet(p)[0][0], Math.round(X - 16 + Math.sin(t * 9 + k) * 1.5), 130, 32, 48); }); }); show(3.6, '<h1 class="fh">' + esc(ans1) + '</h1><div class="row vt fr">' + (r.length ? r.slice(0, 4).map(function (id) { return chip(P(id)) + '<b class="pl2">' + (c.time ? T[id].toFixed(1) + 'δ' : c.tg ? (T[id] - c.tg).toFixed(2) + 'δ' : T[id].toFixed(1) + 'δ') + '</b>'; }).join('') : '<b>Κανείς δεν το βρήκε</b>') + '</div>', i % 5 === 0 && i < n ? function () { board(next); } : next, { music: 'race', fx: r.length ? Snd.good : Snd.bad, say: r.length ? undefined : 'Σας βλέπω και ντρέπομαι.', view: function (p) { var w = r.indexOf(p.id); return { k: 'info', t: c.an ? 'Σωστό: ' + c.an : '', b: w === 0 ? 'Πρώτος!' : w > 0 ? 'Σωστά!' : 'Όχι αυτή τη φορά', s: w >= 0 ? '+' + ([500, 400, 350][w] || 300) * G.mult : '' }; } });
+        } });
+    }, { music: 'race', view: function () { return { k: 'info', t: 'Κοίτα την τηλεόραση', b: c.h }; } });
+  }
+}
+MODES.m = { n: 'Αστραπή', min: 3, go: gFlash };
 </script><script>/* Η αίθουσα παιχνιδιών: ένα περιβάλλον με όλα τα παιχνίδια. Διαλέγει ο αρχηγός από το κινητό, το βλέπουν όλοι. */
 var MUT = {
   turbo: ['Τούρμπο', 'Όλα τρέχουν πιο γρήγορα.'], night: ['Νύχτα', 'Βλέπετε μόνο γύρω από τους παίκτες.'], mirror: ['Ανάποδα', 'Τα χειριστήρια δουλεύουν ανάποδα!'],
   ice: ['Πάγος', 'Το έδαφος γλιστράει.'], wind: ['Μελτέμι', 'Ο αέρας σας σπρώχνει και αλλάζει συνέχεια.'], mega: ['Μπαρούτι', 'Ξεκινάτε με διπλές και μεγάλες βόμβες.']
 };
-var MUTOF = { sumo: ['turbo', 'night', 'mirror', 'ice', 'wind'], coins: ['turbo', 'night', 'mirror', 'ice', 'wind'], gun: ['turbo', 'mirror', 'ice', 'wind'], bomb: ['turbo', 'night', 'mirror', 'ice', 'wind'], ships: ['turbo', 'night', 'mirror', 'wind'], bomber: ['turbo', 'night', 'mirror', 'mega'], ball: ['turbo', 'night', 'mirror', 'ice', 'wind'] };
+var MUTOF = { sumo: ['turbo', 'night', 'mirror', 'ice', 'wind'], coins: ['turbo', 'night', 'mirror', 'ice', 'wind'], gun: ['turbo', 'mirror', 'ice', 'wind'], bomb: ['turbo', 'night', 'mirror', 'ice', 'wind'], ships: ['turbo', 'night', 'mirror', 'wind'], bomber: ['turbo', 'night', 'mirror', 'mega'], ball: ['turbo', 'night', 'mirror', 'ice', 'wind'], rally: ['turbo', 'night', 'mirror', 'ice'] };
 var STY = { mix: [], bluff: ['lies', 'about', 'read', 'cham'], us: ['who', 'conf', 'about', 'split', 'quip'], fast: ['race', 'draw', 'quip', 'read'] };
 var HUB = [
   { id: 'q', n: 'Ψέματα και Αλήθειες', t: 'Ερωτήσεις και μπλόφα', m: 3, d: 'Γράφετε ψέματα, ψάχνετε την αλήθεια και μαθαίνετε ποιος είναι ο καλύτερος ψεύτης.', o: [
@@ -3456,12 +3544,15 @@ var HUB = [
     ['w', 'Ανατροπές', [['1', 'Ναι'], ['0', 'Όχι']], '1'], ['s', 'Μάντης (από 5 παίκτες)', [['1', 'Ναι'], ['0', 'Όχι']], '1'], ['c', 'Συζήτηση', [['45', '45 δευτ.'], ['75', '75 δευτ.'], ['120', '2 λεπτά']], '75']] },
   { id: 'w', n: 'Λόγια, Λέξη, Μίμηση', t: 'Δύο ομάδες', m: 4, d: 'Ίδιες κάρτες, τρεις γύροι: με λόγια, με μία λέξη, με μίμηση. Η ομάδα φωνάζει.', o: [
     ['p', 'Κάρτες', [['mix', 'Απ\' όλα'], ['day', 'Καθημερινά'], ['star', 'Ταινίες και διάσημοι'], ['bold', 'Για μεγάλους']], 'mix'], ['t', 'Χρόνος', [['30', '30 δευτ.'], ['45', '45 δευτ.'], ['60', '60 δευτ.']], '45'], ['n', 'Πλήθος', [['s', 'Λίγες'], ['m', 'Κανονικές'], ['l', 'Πολλές']], 'm']] },
+  { id: 'm', n: 'Αστραπή', t: 'Δοκιμασίες 5 δευτερολέπτων', m: 3, d: 'Μνήμη, μάτι, αντανακλαστικά. Κοιτάς την τηλεόραση, πατάς πρώτος στο κινητό.', o: [
+    ['l', 'Δοκιμασίες', [['8', '8'], ['14', '14'], ['20', '20']], '14'], ['h', 'Δυσκολία', [['0', 'Κανονική'], ['1', 'Δύσκολη']], '0']] },
   { id: 'k', n: 'Κύπελλο Κουρσάρων', t: 'Τουρνουά arcade', m: 3, d: 'Διαφορετικό αγώνισμα κάθε φορά. Οι πόντοι μαζεύονται και ο τελευταίος αγώνας μετράει διπλά.', o: [
     ['l', 'Αγώνες', [['4', '4'], ['7', '7'], ['12', '12']], '7'], ['w', 'Ανατροπές', [['mix', 'Ναι'], ['no', 'Όχι']], 'mix'], ['d', 'Κάθε αγώνας', [['0.6', 'Σύντομος'], ['1', 'Κανονικός']], '1']] }
 ];
-[['bomber', 'Βόμβες σε λαβύρινθο'], ['ball', 'Κόκκινοι εναντίον μπλε'], ['ships', 'Καράβια με κανόνια'], ['sumo', 'Σπρώξε τους στη θάλασσα'], ['coins', 'Κυνήγι θησαυρού'], ['gun', 'Μείνε όρθιος'], ['bomb', 'Μη σκάσει πάνω σου']].forEach(function (a) {
+[['rally', 'Κούρσα με αυτοκίνητα'], ['bomber', 'Βόμβες σε λαβύρινθο'], ['ball', 'Κόκκινοι εναντίον μπλε'], ['ships', 'Καράβια με κανόνια'], ['sumo', 'Σπρώξε τους στη θάλασσα'], ['coins', 'Κυνήγι θησαυρού'], ['gun', 'Μείνε όρθιος'], ['bomb', 'Μη σκάσει πάνω σου']].forEach(function (a) {
   var A = ARENAS[a[0]]; HUB.push({ id: a[0], n: A.n, t: a[1], m: 3, k: 1, d: A.r, o: [
     ['r', 'Αγώνες', [['1', '1'], ['3', '3'], ['5', '5']], '3'], ['w', 'Ανατροπή', [['mix', 'Έκπληξη'], ['no', 'Καμία']].concat(MUTOF[a[0]].map(function (m) { return [m, MUT[m][0]]; })), 'no'], ['d', 'Διάρκεια', [['0.6', 'Σύντομος'], ['1', 'Κανονικός'], ['1.5', 'Μεγάλος']], '1']] });
+  if (a[0] === 'rally') HUB[HUB.length - 1].o.push(['p', 'Πίστα', [['x', 'Εναλλάξ'], ['rally', 'Λιμάνι'], ['rally2', 'Χιόνια']], 'x']);
 });
 function HG(id) { for (var i = 0; i < HUB.length; i++) if (HUB[i].id === id) return HUB[i]; return HUB[0]; }
 function opt(g, k) { var s = G.opt && G.opt[g.id], o = g.o.filter(function (x) { return x[0] === k; })[0]; if (!o) return ''; var v = s && s[k]; return o[2].some(function (x) { return x[0] === v; }) ? v : o[3]; }
@@ -3491,7 +3582,7 @@ function pickMut(id) { var l = MUTOF[id]; return G.tw === 'mix' ? (G.round === 1
 /* ---------- Εξώφυλλα παιχνιδιών, ζωγραφισμένα με τα ίδια γραφικά του παιχνιδιού ---------- */
 var CVR = {}, CAST = [[1, 1, 2, 3, 5, 1, 0], [3, 2, 5, 1, 2, 3, 4], [0, 3, 1, 5, 7, 4, 0], [2, 0, 4, 2, 1, 2, 6], [4, 1, 6, 4, 10, 1, 2]];
 function cover(id) {
-  if (CVR[id]) return CVR[id]; items(); var c = cnv(PW, PH), x = c.x, ox = 140, oy = 96, sc = { q: 'st_plum', t: 'cabin', w: 'stage', k: 'ships', bomber: 'bomber', ball: 'ball', ships: 'ships' }[id] || 'port'; x.drawImage(scene(sc)[0], 0, 0);
+  if (CVR[id]) return CVR[id]; items(); var c = cnv(PW, PH), x = c.x, ox = 140, oy = 96, sc = { q: 'st_plum', t: 'cabin', w: 'stage', k: 'ships', bomber: 'bomber', ball: 'ball', ships: 'ships', rally: 'rally', m: 'st_orange' }[id] || 'port'; x.drawImage(scene(sc)[0], 0, 0);
   function H(i, px, py, d, f, z, col) { var s = heroSet({ av: CAST[i], col: i }, col)[d || 0][f || 0]; z = z || 1; ell(x, px, py, 9 * z, 3 * z, 'rgba(10,10,30,.45)'); x.drawImage(s, Math.round(px - 12 * z), Math.round(py - 33 * z), 24 * z, 36 * z); }
   function I(s, px, py, z) { z = z || 1; x.drawImage(s, Math.round(px - s.width * z / 2), Math.round(py - s.height * z / 2), s.width * z, s.height * z); }
   function plat() { var p = platform(98); x.drawImage(p, 240 - p.width / 2, 152 - p.rh); }
@@ -3506,8 +3597,10 @@ function cover(id) {
   if (id === 'sumo') { plat(); H(0, 206, 170, 2, 4, 2); H(1, 258, 170, 3, 5, 2); I(IT.boom[1], 232, 142); H(2, 318, 158, 3, 5, 1); I(IT.splash[1], 326, 188); }
   if (id === 'coins') { oy = 84; plat(); [[172, 162], [196, 136], [290, 140], [308, 164], [262, 176], [216, 180]].forEach(function (a, i) { I(IT.coin[i % 4], a[0], a[1], 1.5); }); I(IT.gem, 286, 114, 2); H(4, 236, 172, 2, 2, 2); I(IT.crown, 236, 98, 1.5); }
   if (id === 'gun') { plat(); [[196, 158], [290, 146]].forEach(function (a) { ell(x, a[0], a[1], 30, 15, 'rgba(228,67,45,.55)'); ringE(x, a[0], a[1], 30, 15, '#fff4d6', 60); }); I(IT.ball, 196, 116, 2); I(IT.ball, 292, 104, 2); H(3, 244, 172, 0, 1, 2); H(0, 196, 158, 3, 5, 1); }
+  if (id === 'rally') { ox = 218; oy = 100; [['#e4432d', 0, 262, 190, 2], ['#3d7be0', 23, 322, 184, 2], ['#f2a900', 1, 372, 196, 1.5]].forEach(function (a) { ell(x, a[2], a[3] + 8, 22, 9, 'rgba(20,16,40,.4)'); I(carSet(a[0])[a[1]], a[2], a[3], a[4]); }); x.fillStyle = '#fff3b0'; [[228, 184], [234, 192], [286, 182], [292, 190]].forEach(function (a) { x.fillRect(a[0], a[1], 10, 2); }); }
+  if (id === 'm') { oy = 86; H(1, 190, 190, 2, 4, 2); H(4, 292, 190, 3, 4, 2); x.fillStyle = INK; x.beginPath(); [[252, 90], [214, 144], [236, 144], [222, 194], [268, 132], [244, 132], [264, 90]].forEach(function (a, i) { x[i ? 'lineTo' : 'moveTo'](a[0], a[1]); }); x.fill(); x.fillStyle = '#ffd34d'; x.beginPath(); [[252, 95], [220, 141], [240, 141], [229, 182], [262, 135], [240, 135], [259, 95]].forEach(function (a, i) { x[i ? 'lineTo' : 'moveTo'](a[0], a[1]); }); x.fill(); }
   if (id === 'bomb') { oy = 78; plat(); H(2, 240, 174, 0, 1, 2); I(IT.bomb, 240, 92, 2); H(0, 176, 160, 3, 2, 1.5); H(1, 308, 162, 2, 1, 1.5); }
-  var o = CVR[id] = cnv(200, 112); o.x.drawImage(c, -ox, -oy); o.s = cnv(38, 24); o.s.x.imageSmoothingEnabled = true; o.s.x.drawImage(o, 21, 6, 158, 100, 0, 0, 38, 24); return o;
+  var o = CVR[id] = cnv(200, 112); o.x.drawImage(c, -ox, -oy); o.s = cnv(32, 22); o.s.x.imageSmoothingEnabled = true; o.s.x.drawImage(o, 21, 6, 158, 100, 0, 0, 32, 22); return o;
 }
 
 /* Πλατό: σκόνη στα φώτα και, στην αρχική οθόνη, το καστ */
@@ -3522,7 +3615,7 @@ function drawHub(x) {
   x.fillStyle = INK; x.fillRect(18, 20, 212, 124); x.fillStyle = '#ffd34d'; x.fillRect(20, 22, 208, 120); x.fillStyle = INK; x.fillRect(22, 24, 204, 116);
   if (!few) { x.drawImage(cover(g.id), 24, 26); x.fillStyle = 'rgba(255,255,255,.07)'; x.fillRect(24, 26 + Math.floor(t * 26) % 112, 200, 2); }
   for (i = 0; i < 26; i++) { x.fillStyle = (i + Math.floor(t * 3)) % 3 ? '#7a4f1e' : '#fff3b0'; x.fillRect(21 + i * 8, 22, 3, 1); x.fillRect(21 + i * 8, 141, 3, 1); }
-  HUB.forEach(function (h, i) { var X = 9 + i * 42, on = i === sel, Y = on ? 151 + Math.round(Math.sin(t * 5)) : 154; x.fillStyle = INK; x.fillRect(X - 2, Y - 2, 42, 28); x.fillStyle = on ? '#ffd34d' : '#4a3f7a'; x.fillRect(X - 1, Y - 1, 40, 26); x.drawImage(cover(h.id).s, X, Y); if (!on) { x.fillStyle = 'rgba(20,16,45,.45)'; x.fillRect(X, Y, 38, 24); } if (L.length < h.m) put(x, h.m + '+', X + 19, Y + 8, '#fff4d6', .5); if (on) { x.fillStyle = '#ffd34d'; x.fillRect(X + 16, Y + 27, 6, 2); x.fillRect(X + 18, Y + 29, 2, 1); } });
+  HUB.forEach(function (h, i) { var X = 8 + i * 36, on = i === sel, Y = on ? 151 + Math.round(Math.sin(t * 5)) : 154; x.fillStyle = INK; x.fillRect(X - 2, Y - 2, 36, 26); x.fillStyle = on ? '#ffd34d' : '#4a3f7a'; x.fillRect(X - 1, Y - 1, 34, 24); x.drawImage(cover(h.id).s, X, Y); if (!on) { x.fillStyle = 'rgba(20,16,45,.45)'; x.fillRect(X, Y, 32, 22); } if (L.length < h.m) put(x, h.m + '+', X + 16, Y + 7, '#fff4d6', .5); if (on) { x.fillStyle = '#ffd34d'; x.fillRect(X + 13, Y + 25, 6, 2); x.fillRect(X + 15, Y + 27, 2, 1); } });
   for (i = 0; i < 8; i++) { var p = L[i], px = 32 + i * 46, py = 240; if (!p) { ringE(x, px, py, 10, 4, '#6a5aa8', 22); put(x, '?', px, py - 20, '#6a5aa8', .5, 2); continue; } var aw = isAway(p), hop = AR.jmp && AR.jmp.id === p.id && t - AR.jmp.t < .6 ? Math.sin((t - AR.jmp.t) / .6 * 3.14) * 14 : 0; ell(x, px, py, 10, 4, 'rgba(10,8,30,.5)'); ringE(x, px, py, 11, 5, PCOL[p.col], 30); x.globalAlpha = aw ? .35 : 1; x.drawImage(heroSet(p)[0][hop ? 4 : Math.sin(t * 2.2 + i * 1.9) > .8 ? 3 : 0], px - 12, Math.round(py - 33 - hop) + (Math.floor(t * 2 + i * .5) % 2)); x.globalAlpha = 1; put(x, nm3(p), px, py + (i % 2 ? 13 : 5), shd(PCOL[p.col], .45), .5); if (G.cap === p.id) x.drawImage(IT.crown, px - 5, Math.round(py - 41 - hop)); if (p.cups) put(x, 'x' + p.cups, px + 11, py - 30, '#ffd34d'); }
 }
 function hubP() {
